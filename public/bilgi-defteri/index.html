@@ -343,7 +343,7 @@
     <h2 id="editor-title">Bilgi ekle</h2>
     <form id="note-form">
       <label>Başlık <input name="title" required maxlength="160" autofocus></label>
-      <label>Alt başlık / kısa açıklama <textarea name="subtitle" rows="2" required maxlength="2500"></textarea></label>
+      <label>Alt başlık / kısa açıklama <textarea name="subtitle" rows="2" maxlength="2500"></textarea></label>
       <label>Ayrıntılar <textarea name="body" rows="3" maxlength="30000"></textarea></label>
       <fieldset class="table-fields">
         <legend class="help">Ayrıntılara tablo ekle</legend>
@@ -361,7 +361,7 @@
           </div>
         </div>
       </fieldset>
-      <label>Bilginin kaynağı <textarea name="source" rows="2" required maxlength="1200" placeholder="Yazar, araştırma veya eser adı, yıl ve sayfa"></textarea></label>
+      <label>Bilginin kaynağı <textarea name="source" rows="2" maxlength="1200" placeholder="Yazar, araştırma veya eser adı, yıl ve sayfa"></textarea></label>
       <label>
         Görsel ekle
         <input type="file" id="images" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple aria-describedby="image-help">
@@ -383,13 +383,13 @@
         <h2></h2>
         <button class="edit" type="button">Düzenle</button>
       </div>
-      <p class="subtitle"></p>
+      <p class="subtitle" hidden></p>
       <p class="body" hidden></p>
       <div class="table-scroll" hidden>
         <table class="details-table"><thead></thead><tbody></tbody></table>
       </div>
       <div class="gallery" hidden></div>
-      <p class="source"><span>Kaynak</span><cite></cite></p>
+      <p class="source" hidden><span>Kaynak</span><cite></cite></p>
     </article>
   </template>
 
@@ -515,12 +515,12 @@
         container.setAttribute('role', 'region');
         container.setAttribute('aria-label', note.title + ' tablosu');
         const header = table.tHead.insertRow();
-        for (const value of note.table.headers) {
+        note.table.headers.forEach((value, index) => {
           const cell = document.createElement('th');
           cell.scope = 'col';
-          cell.textContent = value;
+          cell.textContent = value.trim() || `Sütun ${index + 1}`;
           header.append(cell);
-        }
+        });
         for (const values of note.table.rows) {
           const row = table.tBodies[0].insertRow();
           values.forEach((value, index) => {
@@ -548,9 +548,11 @@
           article.id = note.id;
           article.querySelector('h2').textContent = note.title;
           article.querySelector('.subtitle').textContent = note.subtitle;
+          article.querySelector('.subtitle').hidden = !note.subtitle.trim();
           article.querySelector('.body').textContent = note.body;
           article.querySelector('.body').hidden = !note.body;
           article.querySelector('cite').textContent = note.source;
+          article.querySelector('.source').hidden = !note.source.trim();
           renderNoteTable(article, note);
           const edit = article.querySelector('button');
           edit.dataset.edit = note.id;
@@ -650,7 +652,6 @@
             input.rows = rowIndex === 0 ? 1 : 2;
             input.maxLength = tableLimits.cell;
             input.value = value;
-            input.required = rowIndex === 0;
             input.placeholder = rowIndex === 0 ? `Sütun ${columnIndex + 1} başlığı` : '';
             input.setAttribute('aria-label', rowIndex === 0 ? input.placeholder :
               `Satır ${rowIndex}, sütun ${columnIndex + 1}`);
@@ -785,12 +786,8 @@
         event.preventDefault();
         if ($('save').disabled) return;
         const details = Object.fromEntries(Object.keys(limits).map((key) => [key, form.elements.namedItem(key).value.trim()]));
-        if (!details.title || !details.subtitle || !details.source) {
-          status('Başlık, kısa açıklama ve kaynak alanlarını doldur.', true, $('form-status'));
-          return;
-        }
-        if (draftTable?.headers.some((header) => !header.trim())) {
-          status('Tablodaki her sütuna bir başlık yaz.', true, $('form-status'));
+        if (!details.title) {
+          status('Başlığı doldur.', true, $('form-status'));
           return;
         }
         const existingId = editingId;
@@ -860,7 +857,7 @@
           const details = {};
           for (const [key, max] of Object.entries(limits)) {
             const value = note[key];
-            if (typeof value !== 'string' || value.length > max || (key !== 'body' && !value.trim())) {
+            if (typeof value !== 'string' || value.length > max || (key === 'title' && !value.trim())) {
               throw new Error('Geçersiz kayıt alanı.');
             }
             details[key] = value;
@@ -882,7 +879,7 @@
         const { headers, rows } = table;
         const isCell = (value) => typeof value === 'string' && value.length <= tableLimits.cell;
         if (!Array.isArray(headers) || !headers.length || headers.length > tableLimits.columns ||
-            !headers.every((value) => isCell(value) && value.trim()) ||
+            !headers.every(isCell) ||
             !Array.isArray(rows) || !rows.length || rows.length > tableLimits.rows ||
             !rows.every((row) => Array.isArray(row) && row.length === headers.length && row.every(isCell))) {
           throw new Error('Geçersiz tablo.');
