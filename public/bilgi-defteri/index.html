@@ -198,6 +198,27 @@
     .divider { height: 1px; margin: 0; border: 0; background: var(--rule); }
     .subtitle { margin-top: .45rem; max-width: 64ch; font-size: 1.08rem; font-weight: 600; }
     .body { margin-top: .6rem; max-width: 68ch; color: var(--muted); }
+    .table-scroll {
+      margin-top: 1rem;
+      max-width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--rule);
+      border-radius: .55rem;
+    }
+    .details-table { width: 100%; border-collapse: collapse; font-size: .93rem; }
+    .details-table :is(th, td) {
+      padding: .65rem .85rem;
+      min-width: 7rem;
+      text-align: left;
+      vertical-align: top;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .details-table thead { background: var(--accent-soft); }
+    .details-table tbody tr { border-top: 1px solid var(--rule); }
+    .details-table tbody th { font-weight: 650; }
+    .details-table :is(th, td) + :is(th, td) { border-left: 1px solid var(--rule); }
+    .table-scroll:focus-visible { outline-offset: -2px; }
     .subtitle, .body, .source { white-space: pre-line; }
     .source { margin-top: 1rem; color: var(--muted); font-size: .8rem; }
     .source span { font-weight: 650; margin-right: .35rem; }
@@ -217,12 +238,18 @@
     }
     dialog::backdrop { background: #0c142aa8; }
     dialog h2 { font-size: 1.35rem; }
-    form { display: grid; gap: .75rem; margin-top: .85rem; }
+    form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; margin-top: .85rem; }
     form label { display: grid; gap: .25rem; font-size: .88rem; font-weight: 600; }
     form input:not([type="file"]), form textarea { padding-inline: .65rem; font-weight: 400; }
     textarea { resize: vertical; }
-    input[type="file"] { max-width: 100%; font-size: .83rem; font-weight: 400; }
+    input[type="file"] { width: 100%; min-width: 0; font-size: .83rem; font-weight: 400; }
     .help { color: var(--muted); font-size: .78rem; font-weight: 400; }
+    .table-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+    .table-fields .actions { margin-top: .4rem; }
+    .table-fields .table-scroll { margin-top: .55rem; }
+    .table-fields table { width: 100%; border-collapse: collapse; }
+    .table-fields td { min-width: clamp(6.25rem, 22vw, 9rem); padding: .25rem; vertical-align: top; }
+    .table-fields td textarea { display: block; min-height: 2.65rem; }
     .image-draft {
       display: grid;
       grid-template-columns: 3rem minmax(0, 1fr) auto;
@@ -318,6 +345,22 @@
       <label>Başlık <input name="title" required maxlength="160" autofocus></label>
       <label>Alt başlık / kısa açıklama <textarea name="subtitle" rows="2" required maxlength="2500"></textarea></label>
       <label>Ayrıntılar <textarea name="body" rows="3" maxlength="30000"></textarea></label>
+      <fieldset class="table-fields">
+        <legend class="help">Ayrıntılara tablo ekle</legend>
+        <button class="button" id="add-table" type="button">Tablo oluştur</button>
+        <div id="table-editor" hidden>
+          <div class="actions">
+            <button class="button" id="add-row" type="button">Satır ekle</button>
+            <button class="button" id="add-column" type="button">Sütun ekle</button>
+            <button class="button" id="remove-row" type="button">Son satırı kaldır</button>
+            <button class="button" id="remove-column" type="button">Son sütunu kaldır</button>
+            <button class="button danger" id="remove-table" type="button">Tabloyu kaldır</button>
+          </div>
+          <div class="table-scroll">
+            <table aria-label="Tabloyu düzenle"><tbody id="table-cells"></tbody></table>
+          </div>
+        </div>
+      </fieldset>
       <label>Bilginin kaynağı <textarea name="source" rows="2" required maxlength="1200" placeholder="Yazar, araştırma veya eser adı, yıl ve sayfa"></textarea></label>
       <label>
         Görsel ekle
@@ -342,6 +385,9 @@
       </div>
       <p class="subtitle"></p>
       <p class="body" hidden></p>
+      <div class="table-scroll" hidden>
+        <table class="details-table"><thead></thead><tbody></tbody></table>
+      </div>
       <div class="gallery" hidden></div>
       <p class="source"><span>Kaynak</span><cite></cite></p>
     </article>
@@ -349,19 +395,9 @@
 
   <script type="application/json" id="archive-data">
     {
-      "version": 1,
+      "version": 2,
       "archiveId": "bilgi-arsivim",
-      "notes": [
-        {"id":"kariyer","title":"Kariyer","subtitle":"Mesleğin prestijinden çok uzmanlık seviyesi önemlidir.","body":"Lana Kurayeva, kuaförlükte uzmanlaşarak kendi işletmesini ve eğitim akademisini kurdu. Kariyerini seçerken mesleğin itibarı kadar becerilerini nerede derinleştirebileceğini ve kime değer katabileceğini düşün.","source":"@lana-kurayeva-2023","images":[]},
-        {"id":"basarisizlik","title":"Başarısızlık","subtitle":"İşten kovulmak da bir öğrenme fırsatına dönüşebilir.","body":"Kurayeva, ABD’ye göç ettikten sonra çalıştığı farklı yerlerden yeni bir şey öğrenmeye çabaladığını anlatıyor. Bir iş sona erdiğinde, bir sonraki işe taşıyabileceğin becerileri ve öğrendiklerini kaydet.","source":"@lana-kurayeva-2023","images":[]},
-        {"id":"egitim","title":"Eğitim","subtitle":"Diploma, öğrenme sürecinin sonu değildir.","body":"Kurayeva, yılların deneyiminin güncel teknik bilginin yerini tutmadığını vurguluyor. Eğitim ve gerçek vakalar üzerinde uygulama, birikimi güncel tutmaya yardımcı olabilir.","source":"@lana-kurayeva-2023","images":[]},
-        {"id":"finans","title":"Finans","subtitle":"Nitelikli uzmanlık yüksek gelir potansiyeli yaratabilir.","body":"","source":"@lana-kurayeva-2023","images":[]},
-        {"id":"pazarlama","title":"Pazarlama","subtitle":"Kişisel marka, uzmanlığın ticari değerini artırabilir.","body":"","source":"@lana-kurayeva-2023","images":[]},
-        {"id":"girisimcilik","title":"Girişimcilik","subtitle":"Bilginin ürünleştirilmesi ölçeklenebilirlik sağlar.","body":"Kurayeva, uygulamada edindiği bilgiyi kitap, uygulamalı dersler ve eğitim sonrası destek içeren bir programa dönüştürdü. Böylece biriktirdiği bilgiyi daha geniş bir kitleye öğretebildi.","source":"@lana-kurayeva-2023","images":[]},
-        {"id":"musteri-iliskileri","title":"Müşteri ilişkileri","subtitle":"Uzun vadeli güven, kısa vadeli kazançtan daha değerlidir.","body":"","source":"@lana-kurayeva-2023","images":[]},
-        {"id":"aile","title":"Aile","subtitle":"Çocuklara meslek dayatmak yerine yetenekleri desteklenmelidir.","body":"","source":"@lana-kurayeva-2023","images":[]},
-        {"id":"bireysellik","title":"Bireysellik","subtitle":"Toplumsal beklentiler kişisel hedeflerin önüne geçmemelidir.","body":"","source":"@lana-kurayeva-2023","images":[]}
-      ]
+      "notes": null
     }
   </script>
 
@@ -375,8 +411,36 @@
       const preference = window.matchMedia('(prefers-color-scheme: dark)');
       const { archiveId, notes: seeds } = JSON.parse(data.textContent);
       const storageKey = location.protocol === 'file:' ? location.pathname + '#' + archiveId : archiveId;
-      const interview = 'Erin Levi, “Find Your Bliss” (Lana Kurayeva röportajı), The Bukharian Times, sayı 1094, 26 Ocak–1 Şubat 2023, s. 24–25. Röportajdan çıkarım.';
+      const previousSource = 'Erin Levi, “Find Your Bliss” (Lana Kurayeva röportajı), The Bukharian Times, sayı 1094, 26 Ocak–1 Şubat 2023, s. 24–25. Röportajdan çıkarım.';
+      const interviewLessons = [
+        ['kariyer', 'Kariyer', 'Mesleğin prestijinden çok uzmanlık seviyesi önemlidir.',
+          'Lana Kurayeva, kuaförlükte uzmanlaşarak kendi işletmesini ve eğitim akademisini kurdu. Kariyerini seçerken mesleğin itibarı kadar becerilerini nerede derinleştirebileceğini ve kime değer katabileceğini düşün.'],
+        ['basarisizlik', 'Başarısızlık', 'İşten kovulmak da bir öğrenme fırsatına dönüşebilir.',
+          'Kurayeva, ABD’ye göç ettikten sonra çalıştığı farklı yerlerden yeni bir şey öğrenmeye çabaladığını anlatıyor. Bir iş sona erdiğinde, bir sonraki işe taşıyabileceğin becerileri ve öğrendiklerini kaydet.'],
+        ['egitim', 'Eğitim', 'Diploma, öğrenme sürecinin sonu değildir.',
+          'Kurayeva, yılların deneyiminin güncel teknik bilginin yerini tutmadığını vurguluyor. Eğitim ve gerçek vakalar üzerinde uygulama, birikimi güncel tutmaya yardımcı olabilir.'],
+        ['finans', 'Finans', 'Nitelikli uzmanlık yüksek gelir potansiyeli yaratabilir.'],
+        ['pazarlama', 'Pazarlama', 'Kişisel marka, uzmanlığın ticari değerini artırabilir.'],
+        ['girisimcilik', 'Girişimcilik', 'Bilginin ürünleştirilmesi ölçeklenebilirlik sağlar.',
+          'Kurayeva, uygulamada edindiği bilgiyi kitap, uygulamalı dersler ve eğitim sonrası destek içeren bir programa dönüştürdü. Böylece biriktirdiği bilgiyi daha geniş bir kitleye öğretebildi.'],
+        ['musteri-iliskileri', 'Müşteri ilişkileri', 'Uzun vadeli güven, kısa vadeli kazançtan daha değerlidir.'],
+        ['aile', 'Aile', 'Çocuklara meslek dayatmak yerine yetenekleri desteklenmelidir.'],
+        ['bireysellik', 'Bireysellik', 'Toplumsal beklentiler kişisel hedeflerin önüne geçmemelidir.'],
+      ];
+      const interviewNote = {
+        id: 'lana-kurayeva-roportajindan-dersler',
+        title: 'Lana Kurayeva röportajından dersler',
+        subtitle: 'Uzmanlık, sürekli öğrenme, girişimcilik ve kişisel seçimler üzerine dokuz çıkarım.',
+        body: '',
+        source: previousSource.replace('Röportajdan çıkarım.', 'Tablo, röportajdan çıkarılan kişisel dersleri özetler.'),
+        images: [],
+        table: {
+          headers: ['Konu', 'Çıkarılabilecek ders'],
+          rows: interviewLessons.map(([, topic, lesson]) => [topic, lesson]),
+        },
+      };
       const limits = { title: 160, subtitle: 2500, body: 30000, source: 1200 };
+      const tableLimits = { rows: 150, columns: 12, cell: 2000 };
       const imageLimit = 8 * 1024 * 1024;
       const imageType = /^image\/(?:jpeg|png|webp|gif|avif)$/;
       const imageData = /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[a-z0-9+/]+={0,2}$/i;
@@ -384,11 +448,12 @@
       const editor = $('editor');
       const noteList = $('notes');
       const tocList = $('toc-list');
-      let notes = seeds.map((note) => ({ ...note, source: note.source === '@lana-kurayeva-2023' ? interview : note.source }));
-      const initialNotes = notes;
+      const initialNotes = seeds ?? [interviewNote];
+      let notes = initialNotes;
       let database;
       let editingId;
       let draftImages = [];
+      let draftTable;
       let imageLoading = false;
       let activeLink;
       let frameQueued = false;
@@ -407,6 +472,19 @@
         });
       }
 
+      function migrateLegacy(previous) {
+        // Preserve any starter record that the reader changed or added images to.
+        const unchanged = new Set(interviewLessons.filter(([id, title, subtitle, body = '']) =>
+          previous.some((note) => note.id === id && note.title === title && note.subtitle === subtitle &&
+            note.body === body && note.source === previousSource && !note.images.length && !note.table)
+        ).map(([id]) => id));
+        if (!unchanged.size && (archiveId !== 'bilgi-arsivim' || !previous.some((note) =>
+          interviewLessons.some(([id]) => id === note.id)))) return previous;
+
+        const kept = previous.filter((note) => !unchanged.has(note.id));
+        return kept.some((note) => note.id === interviewNote.id) ? kept : [interviewNote, ...kept];
+      }
+
       function readArchive(change) {
         return new Promise((resolve, reject) => {
           const transaction = database.transaction('archives', change ? 'readwrite' : 'readonly');
@@ -414,9 +492,10 @@
           const request = store.get(storageKey);
           let result;
           request.onsuccess = () => {
-            const current = request.result ?? initialNotes;
+            const stored = request.result;
+            const current = Array.isArray(stored) ? migrateLegacy(stored) : stored?.notes ?? initialNotes;
             result = change ? change(current) : current;
-            if (change) store.put(result, storageKey);
+            if (change) store.put({ version: 2, notes: result }, storageKey);
           };
           transaction.oncomplete = () => resolve(result);
           transaction.onabort = () => reject(transaction.error);
@@ -427,19 +506,44 @@
         return value.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
       }
 
+      function renderNoteTable(article, note) {
+        if (!note.table) return;
+        const container = article.querySelector('.table-scroll');
+        const table = container.querySelector('table');
+        table.setAttribute('aria-label', note.title + ' tablosu');
+        container.tabIndex = 0;
+        container.setAttribute('role', 'region');
+        container.setAttribute('aria-label', note.title + ' tablosu');
+        const header = table.tHead.insertRow();
+        for (const value of note.table.headers) {
+          const cell = document.createElement('th');
+          cell.scope = 'col';
+          cell.textContent = value;
+          header.append(cell);
+        }
+        for (const values of note.table.rows) {
+          const row = table.tBodies[0].insertRow();
+          values.forEach((value, index) => {
+            const cell = document.createElement(note.id === interviewNote.id && index === 0 ? 'th' : 'td');
+            if (cell.tagName === 'TH') cell.scope = 'row';
+            cell.textContent = value;
+            row.append(cell);
+          });
+        }
+        container.hidden = false;
+      }
+
       function render() {
         const query = searchText($('search').value.trim());
-        const visible = notes.filter((note) => Object.keys(limits).some((key) => searchText(note[key]).includes(query)));
+        const visible = notes.filter((note) => {
+          const text = Object.keys(limits).map((key) => note[key]);
+          if (note.table) text.push(...note.table.headers, ...note.table.rows.flat());
+          return text.some((value) => searchText(value).includes(query));
+        });
         const content = document.createDocumentFragment();
         const navigation = document.createDocumentFragment();
 
-        visible.forEach((note, index) => {
-          if (index) {
-            const divider = document.createElement('hr');
-            divider.className = 'divider';
-            content.append(divider);
-          }
-
+        visible.forEach((note) => {
           const article = $('note-template').content.firstElementChild.cloneNode(true);
           article.id = note.id;
           article.querySelector('h2').textContent = note.title;
@@ -447,6 +551,7 @@
           article.querySelector('.body').textContent = note.body;
           article.querySelector('.body').hidden = !note.body;
           article.querySelector('cite').textContent = note.source;
+          renderNoteTable(article, note);
           const edit = article.querySelector('button');
           edit.dataset.edit = note.id;
           edit.setAttribute('aria-label', note.title + ' kaydını düzenle');
@@ -468,7 +573,9 @@
             gallery.append(figure);
           });
           gallery.hidden = !note.images.length;
-          content.append(article);
+          const divider = document.createElement('hr');
+          divider.className = 'divider';
+          content.append(article, divider);
 
           const item = document.createElement('li');
           const link = document.createElement('a');
@@ -514,13 +621,73 @@
         form.reset();
         editingId = note?.id;
         draftImages = note?.images.map((image) => ({ ...image })) ?? [];
+        draftTable = note?.table ? structuredClone(note.table) : null;
         $('editor-title').textContent = note ? 'Bilgiyi düzenle' : 'Bilgi ekle';
         $('delete').hidden = !note;
         for (const key of Object.keys(limits)) form.elements.namedItem(key).value = note?.[key] ?? '';
+        renderDraftTable();
         renderDraftImages();
         status('', false, $('form-status'));
         editor.showModal();
       }
+
+      function renderDraftTable(focus) {
+        $('add-table').hidden = Boolean(draftTable);
+        $('table-editor').hidden = !draftTable;
+        const cells = $('table-cells');
+        cells.replaceChildren();
+        if (!draftTable) return;
+
+        const { headers, rows } = draftTable;
+        $('add-row').disabled = rows.length >= tableLimits.rows;
+        $('add-column').disabled = headers.length >= tableLimits.columns;
+        $('remove-row').disabled = rows.length === 1;
+        $('remove-column').disabled = headers.length === 1;
+        [headers, ...rows].forEach((values, rowIndex) => {
+          const row = cells.insertRow();
+          values.forEach((value, columnIndex) => {
+            const input = document.createElement('textarea');
+            input.rows = rowIndex === 0 ? 1 : 2;
+            input.maxLength = tableLimits.cell;
+            input.value = value;
+            input.required = rowIndex === 0;
+            input.placeholder = rowIndex === 0 ? `Sütun ${columnIndex + 1} başlığı` : '';
+            input.setAttribute('aria-label', rowIndex === 0 ? input.placeholder :
+              `Satır ${rowIndex}, sütun ${columnIndex + 1}`);
+            input.addEventListener('input', () => { values[columnIndex] = input.value; });
+            row.insertCell().append(input);
+          });
+        });
+        if (focus) cells.rows[focus[0]].cells[focus[1]].firstElementChild.focus();
+      }
+
+      $('add-table').addEventListener('click', () => {
+        draftTable = { headers: ['', ''], rows: [['', '']] };
+        renderDraftTable([0, 0]);
+      });
+      $('add-row').addEventListener('click', () => {
+        draftTable.rows.push(draftTable.headers.map(() => ''));
+        renderDraftTable([draftTable.rows.length, 0]);
+      });
+      $('add-column').addEventListener('click', () => {
+        draftTable.headers.push('');
+        for (const row of draftTable.rows) row.push('');
+        renderDraftTable([0, draftTable.headers.length - 1]);
+      });
+      $('remove-row').addEventListener('click', () => {
+        draftTable.rows.pop();
+        renderDraftTable([draftTable.rows.length, 0]);
+      });
+      $('remove-column').addEventListener('click', () => {
+        draftTable.headers.pop();
+        for (const row of draftTable.rows) row.pop();
+        renderDraftTable([0, draftTable.headers.length - 1]);
+      });
+      $('remove-table').addEventListener('click', () => {
+        draftTable = null;
+        renderDraftTable();
+        $('add-table').focus();
+      });
 
       function renderDraftImages() {
         const fragments = draftImages.map((image, index) => {
@@ -622,12 +789,21 @@
           status('Başlık, kısa açıklama ve kaynak alanlarını doldur.', true, $('form-status'));
           return;
         }
+        if (draftTable?.headers.some((header) => !header.trim())) {
+          status('Tablodaki her sütuna bir başlık yaz.', true, $('form-status'));
+          return;
+        }
         const existingId = editingId;
-        const note = { id: existingId ?? 'bilgi-' + crypto.randomUUID(), ...details, images: draftImages };
+        const note = {
+          id: existingId ?? 'bilgi-' + crypto.randomUUID(),
+          ...details,
+          images: draftImages,
+          table: draftTable,
+        };
         void saveChanges(
           (current) => current.some(({ id }) => id === note.id)
             ? current.map((item) => item.id === note.id ? note : item)
-            : [note, ...current],
+            : [...current, note],
           'Bilgi kaydedildi.'
         );
       });
@@ -657,7 +833,7 @@
       $('download-json').addEventListener('click', async () => {
         try {
           notes = await readArchive();
-          download(JSON.stringify({ version: 1, notes }, null, 2), 'bilgi-arsivim-yedek.json', 'application/json');
+          download(JSON.stringify({ version: 2, notes }, null, 2), 'bilgi-arsivim-yedek.json', 'application/json');
         } catch {
           status('Arşiv yedeği hazırlanamadı.', true);
         }
@@ -666,7 +842,7 @@
       $('download-html').addEventListener('click', async () => {
         try {
           notes = await readArchive();
-          const payload = JSON.stringify({ version: 1, archiveId: crypto.randomUUID(), notes }).replaceAll('<', '\\u003c');
+          const payload = JSON.stringify({ version: 2, archiveId: crypto.randomUUID(), notes }).replaceAll('<', '\\u003c');
           const html = documentTemplate.replace(data.outerHTML, () => '<script type="application/json" id="archive-data">' + payload + '</' + 'script>');
           download(html, 'bilgi-arsivim.html', 'text/html;charset=utf-8');
         } catch {
@@ -676,9 +852,9 @@
 
       function parseBackup(text) {
         const backup = JSON.parse(text);
-        if (backup?.version !== 1 || !Array.isArray(backup.notes)) throw new Error('Geçersiz yedek.');
+        if (![1, 2].includes(backup?.version) || !Array.isArray(backup.notes)) throw new Error('Geçersiz yedek.');
         const ids = new Set();
-        return backup.notes.map((note) => {
+        const imported = backup.notes.map((note) => {
           if (!note || typeof note.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(note.id) ||
               note.id === 'top' || ids.has(note.id) || !Array.isArray(note.images)) throw new Error('Geçersiz kayıt.');
           const details = {};
@@ -696,8 +872,22 @@
             return { src: image.src, alt: image.alt };
           });
           ids.add(note.id);
-          return { id: note.id, ...details, images };
+          return { id: note.id, ...details, images, table: parseTable(note.table) };
         });
+        return backup.version === 1 ? migrateLegacy(imported) : imported;
+      }
+
+      function parseTable(table) {
+        if (table == null) return null;
+        const { headers, rows } = table;
+        const isCell = (value) => typeof value === 'string' && value.length <= tableLimits.cell;
+        if (!Array.isArray(headers) || !headers.length || headers.length > tableLimits.columns ||
+            !headers.every((value) => isCell(value) && value.trim()) ||
+            !Array.isArray(rows) || !rows.length || rows.length > tableLimits.rows ||
+            !rows.every((row) => Array.isArray(row) && row.length === headers.length && row.every(isCell))) {
+          throw new Error('Geçersiz tablo.');
+        }
+        return { headers, rows };
       }
 
       $('import-json').addEventListener('click', () => $('backup-file').click());
@@ -775,7 +965,9 @@
         }
         render();
         const targetId = location.hash.slice(1);
-        const target = document.getElementById(targetId);
+        const target = document.getElementById(targetId) ?? (interviewLessons.some(([id]) => id === targetId)
+          ? document.getElementById(interviewNote.id)
+          : null);
         if (target?.classList.contains('note')) target.scrollIntoView();
       }
 
