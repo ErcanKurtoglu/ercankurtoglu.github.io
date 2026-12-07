@@ -439,6 +439,44 @@
           rows: interviewLessons.map(([, topic, lesson]) => [topic, lesson]),
         },
       };
+      const newNotes = [
+        {
+          id: 'yapay-zekayla-beceri-gelistirmek',
+          title: 'Yapay zekâyla beceri geliştirmek',
+          subtitle: 'Soru, geri bildirim, hatırlama ve karşı argümanla öğrenmeyi destekleyen dört istem.',
+          body: 'Öğrenme amaçlı sohbetlerde sağ sütundaki yaklaşımı bir kez talimat olarak kaydet. Yapay zekâ soruyu veya geri bildirimi versin, ardından senin yanıtını beklesin.',
+          source: '“The same ten seconds, spent differently.” başlıklı paylaşılan istem karşılaştırması görseli. Yazar, yayın ve tarih doğrulanamadı.',
+          images: [],
+          table: {
+            headers: ['Doğrudan istek', 'Beceriyi çalıştıran istem'],
+            rows: [
+              ['Bu problemi benim için çöz.', 'Problemi kendim çözebilene kadar bana her seferinde bir soru sor. Cevabı söyleme.'],
+              ['Giriş bölümümü yaz.', 'Taslağım burada. Zayıf kalan yerleri ve nedenlerini açıkla.'],
+              ['Bu bölümü özetle.', 'Bu bölümle ilgili bana on soru sor. Soruları sırayla sor ve her birinde yanıtımı bekle.'],
+              ['Argümanım iyi mi?', 'Argümanıma karşı en güçlü itirazları getir. Ardından hangi itirazı henüz yanıtlayamadığımı söyle.'],
+            ],
+          },
+        },
+        {
+          id: 'yann-lecun-dunya-modelleri',
+          title: 'Yann LeCun’un dünya modelleri için önerileri',
+          subtitle: 'İnsan düzeyinde yapay zekâ araştırmaları için LeCun’un önerdiği modelleme, öğrenme ve planlama yaklaşımları.',
+          body: 'LeCun’un araştırma önerisi, sistemin olası eylemlerin sonuçlarını bir dünya modeliyle tahmin ederek plan yapması üzerine kurulu. Tablodaki öneriler konuşmacının görüşünü yansıtır.',
+          source: 'Yann LeCun, “Recommendations to my fellow AI scientists” slaytı. Aynı slayt, “World Models: Enabling the Next AI Revolution” başlıklı NTU konuşmasında da yer aldı, 3 Kasım 2026.',
+          images: [],
+          table: {
+            headers: ['Araştırma alanı', 'LeCun’un önerisi'],
+            rows: [
+              ['Üretici modeller', 'Ortak gömme mimarilerine yönel. JEPA, tahminleri verinin soyut temsilleri üzerinde yapar.'],
+              ['Olasılıksal modeller', 'Enerji tabanlı modelleri araştır. Enerji skoru, olası durumların modele göre ne kadar uyumlu olduğunu gösterir.'],
+              ['Karşıtlık temelli öğrenme', 'Düzenlileştirme kullanan yöntemleri araştır.'],
+              ['Pekiştirmeli öğrenme (RL)', 'Planlamada model öngörülü kontrolü (MPC) kullan. Gerçek sonuç öngörüden saptığında, dünya modelini veya değer tahmincisini (critic) ayarlamak için RL kullan.'],
+              ['Büyük dil modelleri (LLM)', 'İnsan düzeyinde yapay zekâ hedefi için araştırma odağını LLM’lerden dünya modellerine kaydır.'],
+            ],
+          },
+        },
+      ];
+      const storageVersion = 3;
       const limits = { title: 160, subtitle: 2500, body: 30000, source: 1200 };
       const tableLimits = { rows: 150, columns: 12, cell: 2000 };
       const imageLimit = 8 * 1024 * 1024;
@@ -448,7 +486,7 @@
       const editor = $('editor');
       const noteList = $('notes');
       const tocList = $('toc-list');
-      const initialNotes = seeds ?? [interviewNote];
+      const initialNotes = seeds ?? [interviewNote, ...newNotes];
       let notes = initialNotes;
       let database;
       let editingId;
@@ -493,9 +531,13 @@
           let result;
           request.onsuccess = () => {
             const stored = request.result;
-            const current = Array.isArray(stored) ? migrateLegacy(stored) : stored?.notes ?? initialNotes;
+            let current = Array.isArray(stored) ? migrateLegacy(stored) : stored?.notes ?? initialNotes;
+            if (stored && stored.version !== storageVersion && seeds === null) {
+              const savedIds = new Set(current.map((note) => note.id));
+              current = [...current, ...newNotes.filter((note) => !savedIds.has(note.id))];
+            }
             result = change ? change(current) : current;
-            if (change) store.put({ version: 2, notes: result }, storageKey);
+            if (change) store.put({ version: storageVersion, notes: result }, storageKey);
           };
           transaction.oncomplete = () => resolve(result);
           transaction.onabort = () => reject(transaction.error);
