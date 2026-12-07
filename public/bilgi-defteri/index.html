@@ -1,0 +1,786 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Hatırlamak ve uygulamak istediğim bilgiler, çıkarımlar ve dayandıkları kaynaklar.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="robots" content="noindex">
+  <title>Bilgi Arşivim</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='12' fill='%232b49a9'/%3E%3Cpath d='M24 16c-4-4-10-5-15-3v19c5-2 11-1 15 3 4-4 10-5 15-3V13c-5-2-11-1-15 3zm0 0v19' fill='none' stroke='%23fff' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #fafaf8;
+      --surface: #fff;
+      --ink: #171d29;
+      --muted: #545e70;
+      --rule: #d9dfe9;
+      --accent: #2b49a9;
+      --accent-soft: #e9eeff;
+      --danger: #a02a33;
+      font: 100%/1.6 system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --background: #151922;
+      --surface: #1d2330;
+      --ink: #edf0f7;
+      --muted: #adb8ce;
+      --rule: #3a455a;
+      --accent: #b4c4ff;
+      --accent-soft: #2a375a;
+      --danger: #ffadb4;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; color: var(--ink); background: var(--background); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    a { color: inherit; }
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+    button:disabled { opacity: .55; cursor: default; }
+    h1, h2, p, figure { margin: 0; }
+    h1, h2, .toc a, .note p { overflow-wrap: anywhere; }
+    svg { flex: none; }
+    .shell { width: min(100% - 3.5rem, 71rem); margin-inline: auto; }
+
+    .masthead { border-bottom: 1px solid var(--rule); }
+    .masthead-inner {
+      min-height: 4.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: .6rem;
+      text-decoration: none;
+      font-weight: 650;
+    }
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 2rem;
+      height: 2rem;
+      border-radius: .53rem;
+      background: var(--accent);
+      color: var(--background);
+    }
+    .actions { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+      min-height: 2.5rem;
+      padding: .4rem .8rem;
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      border-radius: .55rem;
+      background: var(--surface);
+      font-size: .875rem;
+      font-weight: 600;
+    }
+    .button:hover, .button[aria-expanded="true"] { background: var(--accent-soft); }
+    .button.primary { color: var(--background); background: var(--accent); border-color: var(--accent); }
+    .button.primary:hover:not(:disabled) { filter: brightness(1.12); }
+    .button.icon { width: 2.5rem; padding-inline: 0; }
+    .button.danger { color: var(--danger); }
+    .tools { position: relative; }
+    .tools summary {
+      list-style: none;
+      cursor: pointer;
+    }
+    .tools summary::-webkit-details-marker { display: none; }
+    .tools-list {
+      position: absolute;
+      z-index: 1;
+      right: 0;
+      top: calc(100% + .35rem);
+      display: grid;
+      gap: .35rem;
+      padding: .5rem;
+      min-width: 12rem;
+      border: 1px solid var(--rule);
+      border-radius: .65rem;
+      background: var(--surface);
+      box-shadow: 0 .5rem 1.5rem #101b3020;
+    }
+    .tools-list .button { justify-content: flex-start; }
+
+    .intro { padding: clamp(2.6rem, 6vw, 5rem) 0 2.2rem; }
+    h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(2.75rem, 7vw, 5rem);
+      font-weight: 500;
+      line-height: 1.03;
+      letter-spacing: -.055em;
+    }
+    .intro p { max-width: 53ch; margin-top: .9rem; color: var(--muted); font-size: 1.05rem; }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; max-width: 49rem; }
+    .search { position: relative; flex: 1 1 13rem; }
+    .search svg { position: absolute; top: .8rem; left: .8rem; color: var(--muted); pointer-events: none; }
+    .search input { padding-left: 2.4rem; }
+    input:not([type="file"]), textarea {
+      width: 100%;
+      min-height: 2.65rem;
+      padding-block: .48rem;
+      padding-right: .7rem;
+      border: 1px solid var(--rule);
+      border-radius: .55rem;
+      color: var(--ink);
+      background: var(--surface);
+    }
+    .count { color: var(--muted); font-size: .83rem; }
+    .status { color: var(--muted); font-size: .875rem; }
+    .status:not(:empty) { margin-top: .7rem; }
+    .status[data-error="true"] { color: var(--danger); }
+
+    .reading {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(12rem, 15rem);
+      gap: clamp(2rem, 7vw, 6rem);
+      padding: 1.8rem 0 5rem;
+      align-items: start;
+    }
+    .toc { grid-column: 2; grid-row: 1; position: sticky; top: 1.25rem; }
+    .toc-title { font-size: .85rem; font-weight: 700; }
+    .toc ul {
+      padding: 0;
+      margin: .6rem 0 0;
+      border-left: 1px solid var(--rule);
+      list-style: none;
+      max-height: min(68vh, 36rem);
+      overflow-y: auto;
+    }
+    .toc a {
+      display: block;
+      border-left: 2px solid transparent;
+      padding: .28rem .7rem;
+      margin-left: -.06rem;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: .875rem;
+    }
+    .toc a:hover, .toc a[aria-current="location"] {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-left-color: var(--accent);
+    }
+    .toc a[aria-current="location"] { font-weight: 650; }
+    .toc a:focus-visible { outline-offset: -2px; }
+    .notes { grid-column: 1; grid-row: 1; }
+    .note { padding: 1.85rem 0; scroll-margin-top: 1rem; }
+    .note:first-child { padding-top: .12rem; }
+    .note-header { display: flex; align-items: start; justify-content: space-between; gap: .8rem; }
+    .note h2 {
+      font-family: Georgia, 'Times New Roman', serif;
+      font-size: clamp(1.7rem, 4vw, 2.15rem);
+      font-weight: 500;
+      line-height: 1.15;
+      letter-spacing: -.035em;
+    }
+    .edit {
+      border: 0;
+      min-height: 2rem;
+      padding: .2rem .45rem;
+      border-radius: .3rem;
+      color: var(--muted);
+      background: transparent;
+      font-size: .8rem;
+    }
+    .edit:hover { color: var(--accent); background: var(--accent-soft); }
+    .divider { height: 1px; margin: 0; border: 0; background: var(--rule); }
+    .subtitle { margin-top: .45rem; max-width: 64ch; font-size: 1.08rem; font-weight: 600; }
+    .body { margin-top: .6rem; max-width: 68ch; color: var(--muted); }
+    .subtitle, .body, .source { white-space: pre-line; }
+    .source { margin-top: 1rem; color: var(--muted); font-size: .8rem; }
+    .source span { font-weight: 650; margin-right: .35rem; }
+    .gallery { display: grid; gap: .75rem; margin-top: 1rem; }
+    .gallery img { display: block; max-width: 100%; max-height: 34rem; border-radius: .6rem; }
+    .gallery figcaption { color: var(--muted); font-size: .8rem; overflow-wrap: anywhere; }
+    .empty { color: var(--muted); padding: .5rem 0 2rem; }
+
+    dialog {
+      width: min(100% - 1.5rem, 36rem);
+      max-height: calc(100% - 1.5rem);
+      padding: clamp(1rem, 4vw, 1.7rem);
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: .9rem;
+    }
+    dialog::backdrop { background: #0c142aa8; }
+    dialog h2 { font-size: 1.35rem; }
+    form { display: grid; gap: .75rem; margin-top: .85rem; }
+    form label { display: grid; gap: .25rem; font-size: .88rem; font-weight: 600; }
+    form input:not([type="file"]), form textarea { padding-inline: .65rem; font-weight: 400; }
+    textarea { resize: vertical; }
+    input[type="file"] { max-width: 100%; font-size: .83rem; font-weight: 400; }
+    .help { color: var(--muted); font-size: .78rem; font-weight: 400; }
+    .image-draft {
+      display: grid;
+      grid-template-columns: 3rem minmax(0, 1fr) auto;
+      gap: .6rem;
+      align-items: center;
+      margin-top: .5rem;
+    }
+    .image-draft img { width: 3rem; height: 3rem; border-radius: .3rem; object-fit: cover; }
+    .form-actions { justify-content: flex-end; }
+    .form-actions .danger { margin-right: auto; }
+
+    @media (max-width: 48rem) {
+      .shell { width: calc(100% - 2rem); }
+      .reading { grid-template-columns: minmax(0, 1fr); gap: 1.45rem; }
+      .toc { position: static; grid-column: 1; }
+      .toc ul { max-height: 11rem; }
+      .notes { grid-row: 2; }
+    }
+
+    @media (max-width: 24rem) {
+      .shell { width: calc(100% - 1.5rem); }
+      .toolbar .primary { order: 3; width: 100%; }
+      .count { margin-left: auto; }
+      .image-draft { grid-template-columns: 2.5rem minmax(0, 1fr); }
+      .image-draft button { grid-column: 2; justify-self: end; }
+    }
+  </style>
+</head>
+<body id="top">
+  <header class="masthead">
+    <div class="shell masthead-inner">
+      <a class="brand" href="#top">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 6C9.1 3.6 5.7 3.4 2.5 4.5v14C5.7 17.4 9.1 17.6 12 20c2.9-2.4 6.3-2.6 9.5-1.5v-14C18.3 3.4 14.9 3.6 12 6Zm0 0v14"/>
+          </svg>
+        </span>
+        Arşivim
+      </a>
+      <div class="actions">
+        <button id="theme" class="button icon" type="button" aria-label="Koyu temayı aç" aria-pressed="false" title="Temayı değiştir">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+          </svg>
+        </button>
+        <details class="tools" id="tools">
+          <summary class="button">Dosya</summary>
+          <div class="tools-list">
+            <button class="button" type="button" id="download-html" disabled>HTML olarak kaydet</button>
+            <button class="button" type="button" id="download-json" disabled>JSON yedeği indir</button>
+            <button class="button" type="button" id="import-json" disabled>JSON yedeğini geri yükle</button>
+            <input type="file" id="backup-file" accept=".json,application/json" hidden>
+          </div>
+        </details>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <header class="intro">
+      <h1>Bilgi Arşivim</h1>
+      <p>Hatırlamak, düşünmek ve uygulamak istediğim bilgiler.</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="search">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/>
+        </svg>
+        <input type="search" id="search" placeholder="Bilgi veya kaynak ara" aria-label="Bilgi veya kaynak ara">
+      </div>
+      <button class="button primary" type="button" id="add" disabled><span aria-hidden="true">+</span> Bilgi ekle</button>
+      <p class="count" id="count" aria-live="polite"></p>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <noscript><p>Arşivi görüntülemek ve düzenlemek için JavaScript’i etkinleştir.</p></noscript>
+
+    <div class="reading">
+      <nav class="toc" id="toc" aria-labelledby="toc-title" hidden>
+        <p class="toc-title" id="toc-title">İçindekiler</p>
+        <ul id="toc-list"></ul>
+      </nav>
+      <section class="notes" aria-label="Arşiv kayıtları">
+        <div id="notes"></div>
+        <p id="empty" class="empty" hidden></p>
+      </section>
+    </div>
+  </main>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">Bilgi ekle</h2>
+    <form id="note-form">
+      <label>Başlık <input name="title" required maxlength="160" autofocus></label>
+      <label>Alt başlık / kısa açıklama <textarea name="subtitle" rows="2" required maxlength="2500"></textarea></label>
+      <label>Ayrıntılar <textarea name="body" rows="3" maxlength="30000"></textarea></label>
+      <label>Bilginin kaynağı <textarea name="source" rows="2" required maxlength="1200" placeholder="Yazar, araştırma veya eser adı, yıl ve sayfa"></textarea></label>
+      <label>
+        Görsel ekle
+        <input type="file" id="images" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" multiple aria-describedby="image-help">
+      </label>
+      <p class="help" id="image-help">Görsel başına en fazla 8 MB. JPEG, PNG, WebP, GIF veya AVIF.</p>
+      <div id="image-drafts"></div>
+      <p class="status" id="form-status" role="status"></p>
+      <div class="actions form-actions">
+        <button class="button danger" type="button" id="delete" hidden>Sil</button>
+        <button class="button" type="button" id="cancel">Vazgeç</button>
+        <button class="button primary" id="save" type="submit">Kaydet</button>
+      </div>
+    </form>
+  </dialog>
+
+  <template id="note-template">
+    <article class="note">
+      <div class="note-header">
+        <h2></h2>
+        <button class="edit" type="button">Düzenle</button>
+      </div>
+      <p class="subtitle"></p>
+      <p class="body" hidden></p>
+      <div class="gallery" hidden></div>
+      <p class="source"><span>Kaynak</span><cite></cite></p>
+    </article>
+  </template>
+
+  <script type="application/json" id="archive-data">
+    {
+      "version": 1,
+      "archiveId": "bilgi-arsivim",
+      "notes": [
+        {"id":"kariyer","title":"Kariyer","subtitle":"Mesleğin prestijinden çok uzmanlık seviyesi önemlidir.","body":"Lana Kurayeva, kuaförlükte uzmanlaşarak kendi işletmesini ve eğitim akademisini kurdu. Kariyerini seçerken mesleğin itibarı kadar becerilerini nerede derinleştirebileceğini ve kime değer katabileceğini düşün.","source":"@lana-kurayeva-2023","images":[]},
+        {"id":"basarisizlik","title":"Başarısızlık","subtitle":"İşten kovulmak da bir öğrenme fırsatına dönüşebilir.","body":"Kurayeva, ABD’ye göç ettikten sonra çalıştığı farklı yerlerden yeni bir şey öğrenmeye çabaladığını anlatıyor. Bir iş sona erdiğinde, bir sonraki işe taşıyabileceğin becerileri ve öğrendiklerini kaydet.","source":"@lana-kurayeva-2023","images":[]},
+        {"id":"egitim","title":"Eğitim","subtitle":"Diploma, öğrenme sürecinin sonu değildir.","body":"Kurayeva, yılların deneyiminin güncel teknik bilginin yerini tutmadığını vurguluyor. Eğitim ve gerçek vakalar üzerinde uygulama, birikimi güncel tutmaya yardımcı olabilir.","source":"@lana-kurayeva-2023","images":[]},
+        {"id":"finans","title":"Finans","subtitle":"Nitelikli uzmanlık yüksek gelir potansiyeli yaratabilir.","body":"","source":"@lana-kurayeva-2023","images":[]},
+        {"id":"pazarlama","title":"Pazarlama","subtitle":"Kişisel marka, uzmanlığın ticari değerini artırabilir.","body":"","source":"@lana-kurayeva-2023","images":[]},
+        {"id":"girisimcilik","title":"Girişimcilik","subtitle":"Bilginin ürünleştirilmesi ölçeklenebilirlik sağlar.","body":"Kurayeva, uygulamada edindiği bilgiyi kitap, uygulamalı dersler ve eğitim sonrası destek içeren bir programa dönüştürdü. Böylece biriktirdiği bilgiyi daha geniş bir kitleye öğretebildi.","source":"@lana-kurayeva-2023","images":[]},
+        {"id":"musteri-iliskileri","title":"Müşteri ilişkileri","subtitle":"Uzun vadeli güven, kısa vadeli kazançtan daha değerlidir.","body":"","source":"@lana-kurayeva-2023","images":[]},
+        {"id":"aile","title":"Aile","subtitle":"Çocuklara meslek dayatmak yerine yetenekleri desteklenmelidir.","body":"","source":"@lana-kurayeva-2023","images":[]},
+        {"id":"bireysellik","title":"Bireysellik","subtitle":"Toplumsal beklentiler kişisel hedeflerin önüne geçmemelidir.","body":"","source":"@lana-kurayeva-2023","images":[]}
+      ]
+    }
+  </script>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const $ = (id) => document.getElementById(id);
+      const data = $('archive-data');
+      const documentTemplate = '<!doctype html>\n' + document.documentElement.outerHTML;
+      const preference = window.matchMedia('(prefers-color-scheme: dark)');
+      const { archiveId, notes: seeds } = JSON.parse(data.textContent);
+      const storageKey = location.protocol === 'file:' ? location.pathname + '#' + archiveId : archiveId;
+      const interview = 'Erin Levi, “Find Your Bliss” (Lana Kurayeva röportajı), The Bukharian Times, sayı 1094, 26 Ocak–1 Şubat 2023, s. 24–25. Röportajdan çıkarım.';
+      const limits = { title: 160, subtitle: 2500, body: 30000, source: 1200 };
+      const imageLimit = 8 * 1024 * 1024;
+      const imageType = /^image\/(?:jpeg|png|webp|gif|avif)$/;
+      const imageData = /^data:image\/(?:jpeg|png|webp|gif|avif);base64,[a-z0-9+/]+={0,2}$/i;
+      const form = $('note-form');
+      const editor = $('editor');
+      const noteList = $('notes');
+      const tocList = $('toc-list');
+      let notes = seeds.map((note) => ({ ...note, source: note.source === '@lana-kurayeva-2023' ? interview : note.source }));
+      const initialNotes = notes;
+      let database;
+      let editingId;
+      let draftImages = [];
+      let imageLoading = false;
+      let activeLink;
+      let frameQueued = false;
+
+      function status(message, error = false, target = $('status')) {
+        target.dataset.error = String(error);
+        target.textContent = message;
+      }
+
+      function openDatabase() {
+        return new Promise((resolve, reject) => {
+          const request = indexedDB.open('bilgi-arsivim', 1);
+          request.onupgradeneeded = () => request.result.createObjectStore('archives');
+          request.onsuccess = () => resolve(request.result);
+          request.onerror = () => reject(request.error);
+        });
+      }
+
+      function readArchive(change) {
+        return new Promise((resolve, reject) => {
+          const transaction = database.transaction('archives', change ? 'readwrite' : 'readonly');
+          const store = transaction.objectStore('archives');
+          const request = store.get(storageKey);
+          let result;
+          request.onsuccess = () => {
+            const current = request.result ?? initialNotes;
+            result = change ? change(current) : current;
+            if (change) store.put(result, storageKey);
+          };
+          transaction.oncomplete = () => resolve(result);
+          transaction.onabort = () => reject(transaction.error);
+        });
+      }
+
+      function searchText(value) {
+        return value.toLocaleLowerCase('tr').normalize('NFD').replace(/\p{M}/gu, '').replaceAll('ı', 'i');
+      }
+
+      function render() {
+        const query = searchText($('search').value.trim());
+        const visible = notes.filter((note) => Object.keys(limits).some((key) => searchText(note[key]).includes(query)));
+        const content = document.createDocumentFragment();
+        const navigation = document.createDocumentFragment();
+
+        visible.forEach((note, index) => {
+          if (index) {
+            const divider = document.createElement('hr');
+            divider.className = 'divider';
+            content.append(divider);
+          }
+
+          const article = $('note-template').content.firstElementChild.cloneNode(true);
+          article.id = note.id;
+          article.querySelector('h2').textContent = note.title;
+          article.querySelector('.subtitle').textContent = note.subtitle;
+          article.querySelector('.body').textContent = note.body;
+          article.querySelector('.body').hidden = !note.body;
+          article.querySelector('cite').textContent = note.source;
+          const edit = article.querySelector('button');
+          edit.dataset.edit = note.id;
+          edit.setAttribute('aria-label', note.title + ' kaydını düzenle');
+          edit.disabled = !database;
+
+          const gallery = article.querySelector('.gallery');
+          note.images.forEach(({ src, alt }) => {
+            const figure = document.createElement('figure');
+            const image = document.createElement('img');
+            image.src = src;
+            image.alt = alt;
+            image.loading = 'lazy';
+            figure.append(image);
+            if (alt) {
+              const caption = document.createElement('figcaption');
+              caption.textContent = alt;
+              figure.append(caption);
+            }
+            gallery.append(figure);
+          });
+          gallery.hidden = !note.images.length;
+          content.append(article);
+
+          const item = document.createElement('li');
+          const link = document.createElement('a');
+          link.href = '#' + note.id;
+          link.textContent = note.title;
+          item.append(link);
+          navigation.append(item);
+        });
+
+        noteList.replaceChildren(content);
+        tocList.replaceChildren(navigation);
+        $('toc').hidden = !visible.length;
+        $('count').textContent = query ? visible.length + ' / ' + notes.length + ' kayıt' : notes.length + ' kayıt';
+        $('empty').hidden = Boolean(visible.length);
+        $('empty').textContent = query ? 'Aramana uyan bilgi bulunamadı.' : 'Arşivin boş. İlk bilgini ekleyebilirsin.';
+        syncToc();
+      }
+
+      function syncToc() {
+        frameQueued = false;
+        const sections = [...noteList.querySelectorAll('.note')];
+        const anchored = sections.findIndex((section) => {
+          if ('#' + section.id !== location.hash) return false;
+          const bounds = section.getBoundingClientRect();
+          return bounds.top < 240 && bounds.bottom > 80;
+        });
+        const passed = sections.findLastIndex((section) => section.getBoundingClientRect().top <= 80);
+        const index = anchored >= 0 ? anchored : Math.max(passed, 0);
+        const newLink = tocList.children[index]?.firstElementChild;
+        if (newLink === activeLink) return;
+        activeLink?.removeAttribute('aria-current');
+        newLink?.setAttribute('aria-current', 'location');
+        activeLink = newLink;
+      }
+
+      function queueToc() {
+        if (frameQueued) return;
+        frameQueued = true;
+        requestAnimationFrame(syncToc);
+      }
+
+      function openEditor(note) {
+        form.reset();
+        editingId = note?.id;
+        draftImages = note?.images.map((image) => ({ ...image })) ?? [];
+        $('editor-title').textContent = note ? 'Bilgiyi düzenle' : 'Bilgi ekle';
+        $('delete').hidden = !note;
+        for (const key of Object.keys(limits)) form.elements.namedItem(key).value = note?.[key] ?? '';
+        renderDraftImages();
+        status('', false, $('form-status'));
+        editor.showModal();
+      }
+
+      function renderDraftImages() {
+        const fragments = draftImages.map((image, index) => {
+          const row = document.createElement('div');
+          row.className = 'image-draft';
+          const preview = document.createElement('img');
+          preview.src = image.src;
+          preview.alt = '';
+          const field = document.createElement('label');
+          field.textContent = 'Görsel ' + (index + 1) + ' açıklaması';
+          const alt = document.createElement('input');
+          alt.value = image.alt;
+          alt.maxLength = 300;
+          alt.addEventListener('input', () => { image.alt = alt.value; });
+          field.append(alt);
+          const remove = document.createElement('button');
+          remove.type = 'button';
+          remove.className = 'button';
+          remove.textContent = 'Kaldır';
+          remove.setAttribute('aria-label', 'Görsel ' + (index + 1) + ' kaldır');
+          remove.addEventListener('click', () => {
+            draftImages.splice(index, 1);
+            renderDraftImages();
+            $('images').focus();
+          });
+          row.append(preview, field, remove);
+          return row;
+        });
+        $('image-drafts').replaceChildren(...fragments);
+      }
+
+      function toDataUrl(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = () => reject(reader.error);
+          reader.readAsDataURL(file);
+        });
+      }
+
+      $('images').addEventListener('change', async (event) => {
+        const input = event.currentTarget;
+        const files = Array.from(input.files);
+        input.value = '';
+        if (!files.length) return;
+
+        imageLoading = true;
+        $('save').disabled = true;
+        input.disabled = true;
+        status('', false, $('form-status'));
+        try {
+          if (files.some((file) => !imageType.test(file.type) || file.size > imageLimit)) {
+            throw new Error('En fazla 8 MB boyutunda, desteklenen bir görsel dosyası seç.');
+          }
+          const incoming = await Promise.all(files.map(async (file) => {
+            const src = await toDataUrl(file);
+            const preview = new Image();
+            preview.src = src;
+            await preview.decode();
+            return { src, alt: '' };
+          }));
+          draftImages.push(...incoming);
+          renderDraftImages();
+        } catch (error) {
+          status(error instanceof Error ? error.message : 'Görsel okunamadı.', true, $('form-status'));
+        } finally {
+          imageLoading = false;
+          $('save').disabled = false;
+          input.disabled = false;
+        }
+      });
+
+      async function saveChanges(change, message) {
+        $('save').disabled = true;
+        $('delete').disabled = true;
+        try {
+          notes = await readArchive(change);
+          editor.close();
+          render();
+          status(message);
+          $('add').focus();
+        } catch {
+          status('Değişiklik kaydedilemedi. Daha küçük görsellerle tekrar dene veya arşivi yedekle.', true, $('form-status'));
+        } finally {
+          $('save').disabled = false;
+          $('delete').disabled = false;
+        }
+      }
+
+      function cancelEditor() {
+        if (!imageLoading && !$('save').disabled) editor.close();
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if ($('save').disabled) return;
+        const details = Object.fromEntries(Object.keys(limits).map((key) => [key, form.elements.namedItem(key).value.trim()]));
+        if (!details.title || !details.subtitle || !details.source) {
+          status('Başlık, kısa açıklama ve kaynak alanlarını doldur.', true, $('form-status'));
+          return;
+        }
+        const existingId = editingId;
+        const note = { id: existingId ?? 'bilgi-' + crypto.randomUUID(), ...details, images: draftImages };
+        void saveChanges(
+          (current) => current.some(({ id }) => id === note.id)
+            ? current.map((item) => item.id === note.id ? note : item)
+            : [note, ...current],
+          'Bilgi kaydedildi.'
+        );
+      });
+
+      $('cancel').addEventListener('click', cancelEditor);
+      editor.addEventListener('cancel', (event) => {
+        event.preventDefault();
+        cancelEditor();
+      });
+      $('delete').addEventListener('click', () => {
+        const id = editingId;
+        if (imageLoading || !id || !window.confirm('Bu bilgi arşivden silinsin mi?')) return;
+        void saveChanges((current) => current.filter((note) => note.id !== id), 'Bilgi silindi.');
+      });
+
+      function download(content, filename, type) {
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(new Blob([content], { type }));
+        link.href = url;
+        link.download = filename;
+        link.click();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        $('tools').open = false;
+        $('tools').querySelector('summary').focus();
+      }
+
+      $('download-json').addEventListener('click', async () => {
+        try {
+          notes = await readArchive();
+          download(JSON.stringify({ version: 1, notes }, null, 2), 'bilgi-arsivim-yedek.json', 'application/json');
+        } catch {
+          status('Arşiv yedeği hazırlanamadı.', true);
+        }
+      });
+
+      $('download-html').addEventListener('click', async () => {
+        try {
+          notes = await readArchive();
+          const payload = JSON.stringify({ version: 1, archiveId: crypto.randomUUID(), notes }).replaceAll('<', '\\u003c');
+          const html = documentTemplate.replace(data.outerHTML, () => '<script type="application/json" id="archive-data">' + payload + '</' + 'script>');
+          download(html, 'bilgi-arsivim.html', 'text/html;charset=utf-8');
+        } catch {
+          status('HTML dosyası hazırlanamadı.', true);
+        }
+      });
+
+      function parseBackup(text) {
+        const backup = JSON.parse(text);
+        if (backup?.version !== 1 || !Array.isArray(backup.notes)) throw new Error('Geçersiz yedek.');
+        const ids = new Set();
+        return backup.notes.map((note) => {
+          if (!note || typeof note.id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,79}$/.test(note.id) ||
+              note.id === 'top' || ids.has(note.id) || !Array.isArray(note.images)) throw new Error('Geçersiz kayıt.');
+          const details = {};
+          for (const [key, max] of Object.entries(limits)) {
+            const value = note[key];
+            if (typeof value !== 'string' || value.length > max || (key !== 'body' && !value.trim())) {
+              throw new Error('Geçersiz kayıt alanı.');
+            }
+            details[key] = value;
+          }
+          const images = note.images.map((image) => {
+            if (!image || typeof image.src !== 'string' || typeof image.alt !== 'string' ||
+                image.alt.length > 300 || image.src.length > Math.ceil(imageLimit / 3) * 4 + 64 ||
+                !imageData.test(image.src)) throw new Error('Geçersiz görsel.');
+            return { src: image.src, alt: image.alt };
+          });
+          ids.add(note.id);
+          return { id: note.id, ...details, images };
+        });
+      }
+
+      $('import-json').addEventListener('click', () => $('backup-file').click());
+      $('backup-file').addEventListener('change', async (event) => {
+        const input = event.currentTarget;
+        const file = input.files[0];
+        input.value = '';
+        if (!file) return;
+        let incoming;
+        try {
+          incoming = parseBackup(await file.text());
+        } catch {
+          status('Bu dosya geçerli bir Bilgi Arşivim yedeği değil.', true);
+          return;
+        }
+        if (!window.confirm('Arşivdeki mevcut kayıtlar bu yedeğin içeriğiyle değiştirilsin mi?')) return;
+        try {
+          notes = await readArchive(() => incoming);
+          $('tools').open = false;
+          render();
+          $('tools').querySelector('summary').focus();
+          status(notes.length + ' kayıt geri yüklendi.');
+        } catch {
+          status('Yedek arşive kaydedilemedi.', true);
+        }
+      });
+
+      function setTheme(dark) {
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        $('theme').setAttribute('aria-pressed', String(dark));
+        $('theme').setAttribute('aria-label', dark ? 'Açık temaya geç' : 'Koyu temaya geç');
+      }
+
+      let themeOverride;
+      try { themeOverride = localStorage.getItem('bilgi-arsivim-tema'); } catch {}
+      setTheme(themeOverride ? themeOverride === 'dark' : preference.matches);
+      preference.addEventListener('change', (event) => {
+        if (!themeOverride) setTheme(event.matches);
+      });
+      $('theme').addEventListener('click', () => {
+        const dark = document.documentElement.dataset.theme !== 'dark';
+        themeOverride = dark ? 'dark' : 'light';
+        setTheme(dark);
+        try { localStorage.setItem('bilgi-arsivim-tema', themeOverride); } catch {}
+      });
+
+      $('add').addEventListener('click', () => openEditor());
+      noteList.addEventListener('click', (event) => {
+        const button = event.target.closest('button[data-edit]');
+        if (button) openEditor(notes.find((note) => note.id === button.dataset.edit));
+      });
+      $('search').addEventListener('input', render);
+      window.addEventListener('scroll', queueToc, { passive: true });
+      window.addEventListener('resize', queueToc);
+      window.addEventListener('hashchange', queueToc);
+      document.addEventListener('click', (event) => {
+        if (!$('tools').contains(event.target)) $('tools').open = false;
+      });
+      $('tools').addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && $('tools').open) {
+          $('tools').open = false;
+          $('tools').querySelector('summary').focus();
+        }
+      });
+
+      async function start() {
+        render();
+        try {
+          database = await openDatabase();
+          notes = await readArchive();
+          for (const id of ['add', 'download-html', 'download-json', 'import-json']) $(id).disabled = false;
+        } catch {
+          database = undefined;
+          status('Tarayıcı depolaması kullanılamıyor. Kayıtlar salt okunur açıldı.', true);
+        }
+        render();
+        const targetId = location.hash.slice(1);
+        const target = document.getElementById(targetId);
+        if (target?.classList.contains('note')) target.scrollIntoView();
+      }
+
+      void start();
+    })();
+  </script>
+</body>
+</html>
